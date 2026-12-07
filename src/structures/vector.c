@@ -1,16 +1,9 @@
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
-#include "include/vector.h"
-
-struct vector {
-    void *data;
-    size_t element_size;
-    size_t capacity;
-    size_t length;
-    size_t max_capacity;
-};
+#include "tools/structures/vector.h"
 
 
  /**
@@ -20,13 +13,13 @@ struct vector {
  * 
  * @return the vector created
  */
-vector  vector_pvt_new(size_t element_size) {
+vector vector_pvt_new(size_t element_size) {
     return (vector){
         .data = NULL,
         .element_size = element_size,
         .capacity = 0,
         .length = 0,
-        .max_capacity = __SIZE_MAX__ / element_size
+        .max_capacity = __SIZE_MAX__
     };
 }
 
@@ -40,20 +33,21 @@ vector  vector_pvt_new(size_t element_size) {
  */
 VEC_RESULT vector_pvt_reseve(vector *v, size_t size) {
     if (v->capacity >= size) {
-        return GOOD;
+        return VEC_GOOD;
     }
 
     if (size > v->max_capacity) {
-        return SIZE_EXCEEDS_MAX_CAPACITY;
+        return VEC_SIZE_EXCEEDS_MAX_CAPACITY;
     }
 
     void *new_data = realloc(v->data, size * v->element_size);
     if (new_data == NULL) {
-        return OUT_OF_MEMORY;
+        return VEC_OUT_OF_MEMORY;
     }
 
     v->data = new_data;
-    return GOOD;
+    v->capacity = size;
+    return VEC_GOOD;
 }
 
 /**
@@ -68,12 +62,12 @@ VEC_RESULT vector_pvt_push(vector *v, const void* element) {
     if (v->length + 1 > v->capacity) {
         size_t new_capacity = (v->capacity * 3) >> 1; // Multiply by 1.5 or 3/2
         if (new_capacity > v->max_capacity) {
-            return SIZE_EXCEEDS_MAX_CAPACITY;
+            return VEC_SIZE_EXCEEDS_MAX_CAPACITY;
         }
 
         void *temp = realloc(v->data, new_capacity * v->element_size);
         if (temp == NULL) {
-            return OUT_OF_MEMORY;
+            return VEC_OUT_OF_MEMORY;
         }
 
         v->capacity = new_capacity;
@@ -82,7 +76,7 @@ VEC_RESULT vector_pvt_push(vector *v, const void* element) {
 
     void *dst = v->data + v->length * v->element_size;
     memcpy(dst, element, v->element_size);
-    return GOOD;
+    return VEC_GOOD;
 }
 
 /**
@@ -95,7 +89,8 @@ VEC_RESULT vector_pvt_push(vector *v, const void* element) {
  * @return the specified element
  */
 void* vector_pvt_at(vector *v, size_t idx) {
-    return v->data + idx * v->element_size;
+    assert(idx < v->length && "vec_at: index out of range");
+    return (char *)v->data + idx * v->element_size;
 }
 
 /**
@@ -105,7 +100,7 @@ void* vector_pvt_at(vector *v, size_t idx) {
  * 
  * @return the length of active elements in the vector
  */
-size_t vec_len(vector *v) {
+size_t vector_pvt_len(vector *v) {
     return v->length;
 }
 
@@ -116,7 +111,7 @@ size_t vec_len(vector *v) {
  * 
  * @return the size of active elements in the vector in bytes
  */
-size_t vec_size(vector *v) {
+size_t vector_pvt_size(vector *v) {
     return v->length * v->element_size;
 }
 
@@ -127,7 +122,7 @@ size_t vec_size(vector *v) {
  * 
  * @return the size of elements in the vector
  */
-size_t vec_elem_size(vector *v) {
+size_t vector_pvt_elem_size(vector *v) {
     return v->element_size;
 }
 
@@ -136,7 +131,7 @@ size_t vec_elem_size(vector *v) {
  * 
  * @param v - The vector to set the max capacity of
  */
-void vec_set_max_capacity(vector *v, size_t new_max) {
+void vector_pvt_set_max_capacity(vector *v, size_t new_max) {
     v->max_capacity = new_max;
 }
 
@@ -145,6 +140,6 @@ void vec_set_max_capacity(vector *v, size_t new_max) {
  * 
  * @param v - The vector to check the length of
  */
-void vec_free(vector *v) {
+void vector_pvt_free(vector *v) {
     free(v->data);
 }
