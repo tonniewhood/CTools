@@ -1,0 +1,46 @@
+# --- Scratch ---
+scratch/
+
+# --- CMake / build output ---
+build/
+out/
+CMakeUserPresets.json
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+.cache/
+
+# --- C objects, libraries, binaries ---
+*.o
+*.obj
+*.ko
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.out
+*.elf
+*.d
+*.gch
+*.pch
+
+# --- Debugging / profiling ---
+core
+core.*
+vgcore.*
+*.dSYM/
+gmon.out
+*.gcno
+*.gcda
+*.gcov
+
+# --- Editors / OS ---
+.vscode/*
+.idea/
+*.swp
+*~
+.DS_Store
